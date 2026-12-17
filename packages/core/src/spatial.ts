@@ -23,7 +23,6 @@ export function setWriteAccess(filePath: string, writable: boolean): void {
 
   if (process.platform === "win32") {
     spawnSync("attrib", [writable ? "-R" : "+R", filePath], {
-      shell: true,
       stdio: "ignore",
     });
     return;

@@ -155,12 +155,20 @@ export class PolicyEngine {
 
   checkNetwork(host: string, log: InterceptLog): boolean {
     if (this.config.sandbox.allowNetwork) {
-      if (
-        this.config.sandbox.allowedDomains.length > 0 &&
-        !this.config.sandbox.allowedDomains.some((d) => host.endsWith(d))
-      ) {
-        log.emit({ kind: "network", target: host, action: "blocked", detail: "not whitelisted" });
-        return false;
+      if (this.config.sandbox.allowedDomains.length > 0) {
+        const normalizedHost = host.trim().toLowerCase().replace(/\.$/, "");
+        const allowed = this.config.sandbox.allowedDomains.some((d) => {
+          const normalizedDomain = d.trim().toLowerCase().replace(/^\./, "").replace(/\.$/, "");
+          return (
+            normalizedDomain.length > 0 &&
+            (normalizedHost === normalizedDomain ||
+              normalizedHost.endsWith(`.${normalizedDomain}`))
+          );
+        });
+        if (!allowed) {
+          log.emit({ kind: "network", target: host, action: "blocked", detail: "not whitelisted" });
+          return false;
+        }
       }
       log.emit({ kind: "network", target: host, action: "allowed" });
       return true;
@@ -200,12 +208,15 @@ export class PolicyEngine {
       env.HTTP_PROXY = "http://127.0.0.1:9";
       env.HTTPS_PROXY = "http://127.0.0.1:9";
       env.NO_PROXY = "localhost,127.0.0.1";
+      env.http_proxy = "http://127.0.0.1:9";
+      env.https_proxy = "http://127.0.0.1:9";
+      env.no_proxy = "localhost,127.0.0.1";
     }
 
     if (mode === "sandbox") {
       const stripPrefixes = ["AWS_", "OPENAI_", "ANTHROPIC_", "GITHUB_TOKEN", "NPM_TOKEN"];
       for (const key of Object.keys(env)) {
-        if (stripPrefixes.some((prefix) => key.startsWith(prefix))) {
+        if (stripPrefixes.some((prefix) => key.toUpperCase().startsWith(prefix))) {
           delete env[key];
         }
       }

@@ -28,7 +28,8 @@ function shouldSkip(name: string): boolean {
 }
 
 function copyRecursive(src: string, dest: string): void {
-  const stat = fs.statSync(src);
+  const stat = fs.lstatSync(src);
+  if (stat.isSymbolicLink()) return;
   if (stat.isDirectory()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
@@ -67,7 +68,8 @@ export function listOverlayChanges(workspace: string): string[] {
   const changed: string[] = [];
   function walk(rel: string, base: string, mirror: string): void {
     if (!fs.existsSync(mirror)) return;
-    const stat = fs.statSync(mirror);
+    const stat = fs.lstatSync(mirror);
+    if (stat.isSymbolicLink()) return;
     if (stat.isDirectory()) {
       for (const entry of fs.readdirSync(mirror)) {
         walk(path.join(rel, entry), base, path.join(mirror, entry));
@@ -92,17 +94,37 @@ export function mergeOverlay(workspace: string, log: InterceptLog): number {
   const { overlay } = overlayPaths(workspace);
   if (!fs.existsSync(overlay)) return 0;
 
+  const resolvedWorkspace = path.resolve(workspace);
   let merged = 0;
   function walk(rel: string): void {
     const mirrorPath = path.join(overlay, rel);
-    const stat = fs.statSync(mirrorPath);
+    const stat = fs.lstatSync(mirrorPath);
+    if (stat.isSymbolicLink()) {
+      log.emit({
+        kind: "write",
+        target: rel,
+        action: "blocked",
+        detail: "symlink not allowed in overlay",
+      });
+      return;
+    }
     if (stat.isDirectory()) {
       for (const entry of fs.readdirSync(mirrorPath)) {
         walk(path.join(rel, entry));
       }
       return;
     }
-    const target = path.join(workspace, rel);
+    const target = path.resolve(resolvedWorkspace, rel);
+    const relToWorkspace = path.relative(resolvedWorkspace, target);
+    if (relToWorkspace === "" || relToWorkspace.startsWith("..") || path.isAbsolute(relToWorkspace)) {
+      log.emit({
+        kind: "write",
+        target: rel,
+        action: "blocked",
+        detail: "outside workspace",
+      });
+      return;
+    }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(mirrorPath, target);
     merged += 1;
@@ -156,7 +178,8 @@ export function createEphemeralOverlay(workspace: string, log?: InterceptLog): E
 
     function walk(rel: string, base: string, mirror: string): void {
       if (!fs.existsSync(mirror)) return;
-      const stat = fs.statSync(mirror);
+      const stat = fs.lstatSync(mirror);
+      if (stat.isSymbolicLink()) return;
       if (stat.isDirectory()) {
         for (const entry of fs.readdirSync(mirror)) {
           if (shouldSkip(entry)) continue;
