@@ -17,7 +17,7 @@ pub struct Interval {
 
 impl Interval {
     pub fn new(min: f64, max: f64) -> Self {
-        if min > max {
+        if !min.is_finite() || !max.is_finite() || min > max {
             panic!("Invalid interval bounds: [{}, {}]", min, max);
         }
         Interval { min, max }
@@ -95,6 +95,12 @@ pub fn analyze_ledger_safety(
     let mut balances = starting_balances.clone();
 
     for (idx, tx) in transfers.iter().enumerate() {
+        if tx.amount.min < 0.0 {
+            panic!(
+                "Invalid transfer amount: [{}, {}] (must be non-negative)",
+                tx.amount.min, tx.amount.max
+            );
+        }
         let from_bal = *balances.get(&tx.from).unwrap_or(&Interval::new(0.0, 0.0));
         let to_bal = *balances.get(&tx.to).unwrap_or(&Interval::new(0.0, 0.0));
 
@@ -335,20 +341,20 @@ fn main() {
     let mut i = 2;
     while i < args.len() {
         match args[i].as_str() {
-            "--benchmark" => {
-                benchmark = args[i + 1].clone();
-                i += 2;
-            }
-            "--auditor-secret" => {
-                auditor_path = args[i + 1].clone();
-                i += 2;
-            }
-            "--developer-secret" => {
-                developer_path = args[i + 1].clone();
-                i += 2;
-            }
-            "--iterations" => {
-                iterations = args[i + 1].parse::<usize>().unwrap_or(100000);
+            "--benchmark" | "--auditor-secret" | "--developer-secret" | "--iterations" => {
+                if i + 1 >= args.len() {
+                    eprintln!("Missing value for {}", args[i]);
+                    std::process::exit(1);
+                }
+                match args[i].as_str() {
+                    "--benchmark" => benchmark = args[i + 1].clone(),
+                    "--auditor-secret" => auditor_path = args[i + 1].clone(),
+                    "--developer-secret" => developer_path = args[i + 1].clone(),
+                    "--iterations" => {
+                        iterations = args[i + 1].parse::<usize>().unwrap_or(100000);
+                    }
+                    _ => unreachable!(),
+                }
                 i += 2;
             }
             _ => {
@@ -587,4 +593,90 @@ fn find_all_bracketed_blocks(text: &str) -> Vec<&str> {
     }
     results
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_ledger_safe_and_unsafe() {
+        let mut balances = HashMap::new();
+        balances.insert("Alice".to_string(), Interval::new(100.0, 100.0));
+        balances.insert("Bob".to_string(), Interval::new(0.0, 0.0));
+
+        let safe_tx = vec![Transfer {
+            from: "Alice".to_string(),
+            to: "Bob".to_string(),
+            amount: Interval::new(40.0, 60.0),
+        }];
+        assert!(analyze_ledger_safety(&balances, &safe_tx).safe);
+
+        let unsafe_tx = vec![Transfer {
+            from: "Alice".to_string(),
+            to: "Bob".to_string(),
+            amount: Interval::new(80.0, 120.0),
+        }];
+        let res = analyze_ledger_safety(&balances, &unsafe_tx);
+        assert!(!res.safe);
+        assert_eq!(res.violating_account, "Alice");
+    }
+
+    #[test]
+    #[should_panic(expected = "Invalid interval bounds")]
+    fn test_rejects_nan_bounds() {
+        Interval::new(f64::NAN, 10.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "Invalid interval bounds")]
+    fn test_rejects_infinite_bounds() {
+        Interval::new(0.0, f64::INFINITY);
+    }
+
+    #[test]
+    #[should_panic(expected = "Invalid interval bounds")]
+    fn test_rejects_inverted_bounds() {
+        Interval::new(20.0, 10.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "Invalid transfer amount")]
+    fn test_rejects_negative_transfer_amount() {
+        let mut balances = HashMap::new();
+        balances.insert("Alice".to_string(), Interval::new(100.0, 100.0));
+        let tx = vec![Transfer {
+            from: "Alice".to_string(),
+            to: "Bob".to_string(),
+            amount: Interval::new(-5.0, 10.0),
+        }];
+        analyze_ledger_safety(&balances, &tx);
+    }
+
+    #[test]
+    fn test_datalog_gateway_violation() {
+        let mut dl = DatalogEvaluator::new();
+        dl.add_fact("sensitive_route", &["/api/v1/billing"]);
+        dl.add_fact("is_public", &["/api/v1/billing"]);
+        dl.add_rule(
+            Literal::new("violation", &["Route"]),
+            vec![
+                Literal::new("sensitive_route", &["Route"]),
+                Literal::new("is_public", &["Route"]),
+            ],
+        );
+        dl.solve(100);
+        let violations = dl.query("violation", &["R"]);
+        assert_eq!(violations.len(), 1);
+        assert_eq!(violations[0][0], "/api/v1/billing");
+    }
+
+    #[test]
+    fn test_nested_bracketed_json_parsing() {
+        let text = "Transfers:\n[\n  {\"from\": \"Alice\", \"to\": \"Bob\", \"amount\": [40, 60]}\n]\nDone";
+        let transfers: Vec<Transfer> = parse_nth_bracketed_json(text, 0);
+        assert_eq!(transfers.len(), 1);
+        assert_eq!(transfers[0].amount, Interval::new(40.0, 60.0));
+    }
+}
+
 

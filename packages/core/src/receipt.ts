@@ -73,6 +73,10 @@ export function computeWorkspaceMerkleRoot(
   workspace: string,
   changedFiles?: string[],
 ): string {
+  const resolvedWorkspace = path.resolve(workspace);
+  const canonicalWorkspace = fs.existsSync(resolvedWorkspace)
+    ? fs.realpathSync(resolvedWorkspace)
+    : resolvedWorkspace;
   const leaves: string[] = [];
   const filesToCheck =
     changedFiles && changedFiles.length > 0
@@ -86,8 +90,23 @@ export function computeWorkspaceMerkleRoot(
         ];
 
   for (const rel of filesToCheck) {
-    const fullPath = path.isAbsolute(rel) ? rel : path.join(workspace, rel);
-    if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+    const fullPath = path.isAbsolute(rel)
+      ? path.resolve(rel)
+      : path.resolve(resolvedWorkspace, rel);
+    const relCheck = path.relative(resolvedWorkspace, fullPath);
+    if (relCheck.startsWith("..") || path.isAbsolute(relCheck)) {
+      continue;
+    }
+    if (fs.existsSync(fullPath)) {
+      const stat = fs.lstatSync(fullPath);
+      if (stat.isSymbolicLink() || !stat.isFile()) {
+        continue;
+      }
+      const canonicalFile = fs.realpathSync(fullPath);
+      const canonicalRel = path.relative(canonicalWorkspace, canonicalFile);
+      if (canonicalRel.startsWith("..") || path.isAbsolute(canonicalRel)) {
+        continue;
+      }
       const content = fs.readFileSync(fullPath);
       const hash = crypto.createHash("sha256").update(content).digest("hex");
       const leafHash = crypto

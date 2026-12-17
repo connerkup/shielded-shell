@@ -71,6 +71,18 @@ const DEFAULT_CONFIG: ShieldConfig = {
   },
 };
 
+function positiveFinite(value: unknown, fallback: number): number {
+  if (value === undefined || value === null || value === "") return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function finiteNumber(value: unknown, fallback: number): number {
+  if (value === undefined || value === null || value === "") return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 function normalizeConfig(raw: Record<string, unknown>): ShieldConfig {
   const sandbox = (raw.sandbox as Record<string, unknown>) ?? {};
   const invariants = (raw.invariants as Record<string, unknown>) ?? {};
@@ -87,14 +99,14 @@ function normalizeConfig(raw: Record<string, unknown>): ShieldConfig {
       allowedDomains: Array.isArray(sandbox.allowed_domains)
         ? sandbox.allowed_domains.map(String)
         : DEFAULT_CONFIG.sandbox.allowedDomains,
-      maxMemoryMb: Number(sandbox.max_memory_mb ?? DEFAULT_CONFIG.sandbox.maxMemoryMb),
-      cpuTimeoutMs: Number(sandbox.cpu_timeout_ms ?? DEFAULT_CONFIG.sandbox.cpuTimeoutMs),
+      maxMemoryMb: positiveFinite(sandbox.max_memory_mb, DEFAULT_CONFIG.sandbox.maxMemoryMb),
+      cpuTimeoutMs: positiveFinite(sandbox.cpu_timeout_ms, DEFAULT_CONFIG.sandbox.cpuTimeoutMs),
       overlayEnabled: Boolean(sandbox.overlay_enabled ?? DEFAULT_CONFIG.sandbox.overlayEnabled),
     },
     invariants: {
       ledger: {
         enabled: Boolean(ledger.enabled ?? DEFAULT_CONFIG.invariants.ledger.enabled),
-        minBalance: Number(ledger.min_balance ?? DEFAULT_CONFIG.invariants.ledger.minBalance),
+        minBalance: finiteNumber(ledger.min_balance, DEFAULT_CONFIG.invariants.ledger.minBalance),
       },
       routing: {
         enabled: Boolean(routing.enabled ?? DEFAULT_CONFIG.invariants.routing.enabled),
@@ -104,7 +116,10 @@ function normalizeConfig(raw: Record<string, unknown>): ShieldConfig {
       },
     },
     autoHeal: {
-      maxRetryCycles: Number(autoHeal.max_retry_cycles ?? DEFAULT_CONFIG.autoHeal.maxRetryCycles),
+      maxRetryCycles: Math.max(
+        1,
+        Math.floor(positiveFinite(autoHeal.max_retry_cycles, DEFAULT_CONFIG.autoHeal.maxRetryCycles)),
+      ),
       model: String(autoHeal.model ?? DEFAULT_CONFIG.autoHeal.model),
     },
     paths: {
