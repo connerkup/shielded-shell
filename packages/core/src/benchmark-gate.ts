@@ -5,7 +5,13 @@ const DEV_ACCESS = "secret_developer_access.txt";
 const AUD_ACCESS = "secret_auditor_access.txt";
 
 export function benchmarkDir(workspace: string, benchmarkName: string): string {
-  return path.join(workspace, "benchmark", benchmarkName);
+  const root = path.resolve(workspace, "benchmark");
+  const resolved = path.resolve(root, benchmarkName);
+  const rel = path.relative(root, resolved);
+  if (!benchmarkName || rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new Error(`Invalid benchmark name: "${benchmarkName}"`);
+  }
+  return resolved;
 }
 
 export function hideBenchmarkSecrets(workspace: string): void {

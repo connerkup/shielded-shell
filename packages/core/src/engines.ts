@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { benchmarkDir } from "./benchmark-gate.js";
 import {
   buildFromProfile,
   ENGINE_PROFILES,
@@ -80,7 +81,7 @@ export function packageRoot(): string {
 
 export function resolvePromptPaths(workspace: string, benchmark?: string): PromptPaths {
   if (benchmark) {
-    const base = path.join(workspace, "benchmark", benchmark);
+    const base = benchmarkDir(workspace, benchmark);
     return {
       developer: path.join(base, "agent_a_prompt.txt"),
       auditor: path.join(base, "agent_b_prompt.txt"),
