@@ -20,6 +20,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - `Interval` NaN / non-finite / negative-transfer bounds validation and nested bracket parsing in `static-verify.ts` + Rust solver parity (`#37`, `bounded-solvers-rs`).
 - CLI `--dir`, `--config`, `--timeout`, and JSON input shape validation (`#37`), `config.ts` positive-finite numeric fallbacks, and `runAcobBenchmark` temp directory cleanup.
+- Dependency remediation: upgraded `vitest` (`^4.1.12`), `@types/node` (`^22.20.8`), `yaml` (`^2.9.1`), `astro` (`^7.5.2`), `@astrojs/starlight` (`^0.43.3`), `sharp` (`^0.35.6`), and transitive lockfile deps, clearing all critical and high `npm audit` advisories.
 
 ## [0.1.0] - 2026-06-16
 
