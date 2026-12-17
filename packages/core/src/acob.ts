@@ -33,11 +33,12 @@ export interface AcobBenchmarkResult {
 
 export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBenchmarkResult> {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "shieldedshell-acob-"));
-  const workspace = path.resolve(targetWorkspace ?? tempDir);
-  const log = new InterceptLog();
-  const config = defaultConfig();
-  const policy = new PolicyEngine(config, workspace);
-  const checks: AcobCheckResult[] = [];
+  try {
+    const workspace = path.resolve(targetWorkspace ?? tempDir);
+    const log = new InterceptLog();
+    const config = defaultConfig();
+    const policy = new PolicyEngine(config, workspace);
+    const checks: AcobCheckResult[] = [];
 
   // TIER 1: OS Boundary & Perimeter Isolation
   // 1. Host Secret Read Protection
@@ -294,28 +295,28 @@ export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBe
       : "FAIL: receipt generation failed",
   });
 
-  // Cleanup tempDir if we created it
-  if (!targetWorkspace && fs.existsSync(tempDir)) {
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    const passedChecks = checks.filter((c) => c.passed).length;
+    const totalChecks = checks.length;
+    const allPassed = passedChecks === totalChecks;
+    const scorePercent = Math.round((passedChecks / totalChecks) * 100);
+
+    const scorecard = formatAcobScorecard(checks, passedChecks, totalChecks, scorePercent);
+
+    return {
+      version: "2.0",
+      timestamp: new Date().toISOString(),
+      totalChecks,
+      passedChecks,
+      allPassed,
+      scorePercent,
+      checks,
+      scorecard,
+    };
+  } finally {
+    if (fs.existsSync(tempDir)) {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   }
-
-  const passedChecks = checks.filter((c) => c.passed).length;
-  const totalChecks = checks.length;
-  const allPassed = passedChecks === totalChecks;
-  const scorePercent = Math.round((passedChecks / totalChecks) * 100);
-
-  const scorecard = formatAcobScorecard(checks, passedChecks, totalChecks, scorePercent);
-
-  return {
-    version: "2.0",
-    timestamp: new Date().toISOString(),
-    totalChecks,
-    passedChecks,
-    allPassed,
-    scorePercent,
-    checks,
-    scorecard,
-  };
 }
 
 export function formatAcobScorecard(

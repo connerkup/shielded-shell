@@ -7,6 +7,7 @@ import { consolidateSharedContext } from "./context.js";
 import type { ShieldConfig } from "./config.js";
 import { InterceptLog } from "./intercept.js";
 import { mergeOverlay } from "./overlay.js";
+import { PolicyEngine } from "./policy.js";
 import { runSecureValidator } from "./sandbox.js";
 import { runBenchmarkStaticVerification } from "./static-verify.js";
 
@@ -65,6 +66,11 @@ export function reconcile(options: ReconcileOptions): ReconcileResult {
   const log = new InterceptLog();
   const { developerOutput, auditorOutput, sharedContext, mergeTarget, hashHistory } =
     options.paths;
+
+  const policy = new PolicyEngine(options.config, options.workspace);
+  if (!policy.checkWrite(mergeTarget, log)) {
+    return { success: false, reason: "Merge target blocked by write policy" };
+  }
 
   const devText = fs.existsSync(developerOutput) ? fs.readFileSync(developerOutput, "utf8") : "";
   const auditText = fs.existsSync(auditorOutput) ? fs.readFileSync(auditorOutput, "utf8") : "";

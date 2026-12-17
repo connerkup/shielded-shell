@@ -75,6 +75,25 @@ function normalizeForMatch(inputPath: string): string {
   return path.normalize(expandHome(inputPath)).replace(/\\/g, "/");
 }
 
+function resolveCanonical(targetPath: string): string {
+  const abs = path.resolve(targetPath);
+  const suffix: string[] = [];
+  let current = abs;
+  while (!fs.existsSync(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    suffix.unshift(path.basename(current));
+    current = parent;
+  }
+  let base = current;
+  try {
+    base = fs.realpathSync(current);
+  } catch {
+    base = current;
+  }
+  return suffix.length > 0 ? path.join(base, ...suffix) : base;
+}
+
 export class PolicyEngine {
   private blockedRead: RegExp[];
   private blockedWrite: RegExp[];
@@ -94,7 +113,16 @@ export class PolicyEngine {
       : path.resolve(this.workspace, targetPath);
     const workspace = path.resolve(this.workspace);
     const rel = path.relative(workspace, resolved);
-    return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+    if (!(rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel)))) {
+      return false;
+    }
+    const canonicalWorkspace = resolveCanonical(this.workspace);
+    const canonicalTarget = resolveCanonical(resolved);
+    const canonicalRel = path.relative(canonicalWorkspace, canonicalTarget);
+    return (
+      canonicalRel === "" ||
+      (!canonicalRel.startsWith("..") && !path.isAbsolute(canonicalRel))
+    );
   }
 
   checkRead(targetPath: string, log: InterceptLog): boolean {
@@ -105,9 +133,14 @@ export class PolicyEngine {
       : path.resolve(this.workspace, targetPath);
     const workspaceResolved = path.resolve(this.workspace);
     const rel = path.relative(workspaceResolved, resolved).replace(/\\/g, "/");
+    const canonicalNormalized = resolveCanonical(resolved).replace(/\\/g, "/");
 
     for (const pattern of this.blockedRead) {
-      if (pattern.test(normalized) || (rel && pattern.test(rel))) {
+      if (
+        pattern.test(normalized) ||
+        (rel && pattern.test(rel)) ||
+        pattern.test(canonicalNormalized)
+      ) {
         log.emit({ kind: "read", target: targetPath, action: "blocked", detail: "policy" });
         return false;
       }
@@ -133,9 +166,14 @@ export class PolicyEngine {
       : path.resolve(this.workspace, targetPath);
     const workspaceResolved = path.resolve(this.workspace);
     const rel = path.relative(workspaceResolved, resolved).replace(/\\/g, "/");
+    const canonicalNormalized = resolveCanonical(resolved).replace(/\\/g, "/");
 
     for (const pattern of this.blockedWrite) {
-      if (pattern.test(normalized) || (rel && pattern.test(rel))) {
+      if (
+        pattern.test(normalized) ||
+        (rel && pattern.test(rel)) ||
+        pattern.test(canonicalNormalized)
+      ) {
         log.emit({ kind: "write", target: targetPath, action: "blocked", detail: "policy" });
         return false;
       }

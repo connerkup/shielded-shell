@@ -10,6 +10,7 @@ import type { ShieldConfig } from "./config.js";
 import { appendGovernorInterrupt } from "./context.js";
 import { InterceptLog } from "./intercept.js";
 import { overlayPaths } from "./overlay.js";
+import { PolicyEngine } from "./policy.js";
 import { reconcile, type ReconcilePaths } from "./reconcile.js";
 import { runCommandSync } from "./runner.js";
 import { applyPhaseLocks, restoreAllWritable, type PartitionTargets } from "./spatial.js";
@@ -88,6 +89,24 @@ export async function orchestrateDualAgentLoop(
   const paths = defaultPaths(workspace, mergeTarget);
   const partition = toPartition(paths);
   const iterationDelayMs = options.iterationDelayMs ?? 2000;
+
+  const policy = new PolicyEngine(options.config, workspace);
+  if (!policy.checkWrite(mergeTarget, log)) {
+    const reason = "Merge target blocked by write policy";
+    return {
+      success: false,
+      iterations: 0,
+      reason,
+      receipt: generateReceipt({
+        workspace,
+        success: false,
+        iterations: 0,
+        reason,
+        benchmark: options.benchmark,
+        tierStatus: { tier1: false, tier2: false, tier3: true, tier4: false },
+      }),
+    };
+  }
 
   hideBenchmarkSecrets(workspace);
   initBuffers(workspace, mergeTarget);
