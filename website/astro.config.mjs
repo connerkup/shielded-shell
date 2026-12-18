@@ -9,7 +9,7 @@ export default defineConfig({
 		starlight({
 			title: 'ShieldedShell',
 			description:
-				'Zero-trust local safety harness and dual-agent loop orchestrator for CLI coding agents.',
+				'Application-layer safety harness, dual-agent loop orchestrator, and static-verification prototype for CLI coding agents.',
 			logo: {
 				light: './src/assets/logo-light.svg',
 				dark: './src/assets/logo-dark.svg',

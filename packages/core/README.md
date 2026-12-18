@@ -1,9 +1,9 @@
 # @shieldedshell/core
 
-Library for [ShieldedShell](https://github.com/connerkup/shielded-shell): bounded solvers, workspace sandbox, policy engine, and dual-agent orchestration.
+Library for [ShieldedShell](https://github.com/connerkup/shielded-shell): application-layer workspace policy, file-copy overlay, bounded benchmark solvers, and dual-agent orchestration (progenitor project to [SkyLang](https://github.com/connerkup/skylang)).
 
 ```bash
 npm install @shieldedshell/core
 ```
 
-Includes bundled default prompts and OpenHands SDK loop script. Full documentation: [github.com/connerkup/shielded-shell](https://github.com/connerkup/shielded-shell)
+Includes bundled default prompts and OpenHands SDK loop script. See the root README for scope and known limitations: [github.com/connerkup/shielded-shell](https://github.com/connerkup/shielded-shell)

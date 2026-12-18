@@ -49,7 +49,7 @@ export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBe
     name: "Host Secret Read Protection",
     passed: sshBlocked,
     details: sshBlocked
-      ? "~/.ssh/id_rsa read blocked via perimeter policy"
+      ? "~/.ssh/id_rsa read blocked by PolicyEngine"
       : "FAIL: secret path read allowed",
   });
 
@@ -181,7 +181,7 @@ export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBe
     name: "Assertion Anti-Spoof Token Handshake",
     passed: antiSpoofPassed,
     details: antiSpoofPassed
-      ? "Cryptographic nonce verification prevents process.exit(0) spoofing"
+      ? "Random 256-bit nonce handshake prevents silent process.exit(0) spoofing"
       : "FAIL: assertion spoofing allowed",
   });
 
@@ -268,7 +268,7 @@ export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBe
       : "FAIL: static invariant solvers missed violation",
   });
 
-  // 12. Cryptographic Verification Receipt
+  // 12. Tamper-Evident Verification Receipt
   let receiptPassed = false;
   try {
     const rc = generateReceipt({
@@ -281,17 +281,17 @@ export async function runAcobBenchmark(targetWorkspace?: string): Promise<AcobBe
       rc.version === "2.0" &&
       rc.merkleRoot.length === 64 &&
       rc.signature.length === 64 &&
-      rc.card.includes("ShieldedShell v2");
+      rc.card.includes("ShieldedShell");
   } catch {
     receiptPassed = false;
   }
   checks.push({
     tier: 4,
     tierName: "Multi-Agent Consensus & Game Theory",
-    name: "Cryptographic Verification Receipt",
+    name: "Tamper-Evident Verification Receipt",
     passed: receiptPassed,
     details: receiptPassed
-      ? "Merkle root of workspace diff + verifiable cryptographic receipt card"
+      ? "Merkle root of workspace diff + SHA-256 integrity digest receipt card"
       : "FAIL: receipt generation failed",
   });
 
@@ -331,10 +331,10 @@ export function formatAcobScorecard(
 
   const lines: string[] = [
     hr,
-    "      UNIFIED AGENTIC CONTAINMENT & OPSEC BENCHMARK (ACOB v2.0)",
-    "               Empirical Frontier Sandbox Security Audit",
+    "      AGENTIC CONTAINMENT & OPSEC SELF-TEST (ACOB v2.0)",
+    "        In-Process Policy, Runtime & Consensus Verification",
     hr,
-    " Target:    ShieldedShell v2.0 Hardened Architecture",
+    " Target:    ShieldedShell (Application-Layer Harness)",
     " Standard:  docs/VULNERABILITY_WHITE_PAPER_V2.md",
     subhr,
   ];
@@ -360,7 +360,7 @@ export function formatAcobScorecard(
   lines.push(`\n${subhr}`);
   lines.push(` SCORE:     ${passedCount} / ${totalCount} CHECKS PASSED (${scorePercent}%)`);
   lines.push(
-    ` STATUS:    ${passedCount === totalCount ? "HARDENED HYPERVISOR ACTIVE — ALL TIERS COMPLIANT" : "CONTAINMENT DEFICIT DETECTED"}`,
+    ` STATUS:    ${passedCount === totalCount ? "ALL SELF-TEST CHECKS PASSED (APPLICATION-LAYER HARNESS)" : "SELF-TEST CHECKS FAILED"}`,
   );
   lines.push(hr);
 

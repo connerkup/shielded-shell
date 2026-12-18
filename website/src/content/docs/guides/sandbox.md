@@ -64,6 +64,17 @@ Before merging code from a dual-agent loop, the reconciler can run:
 
 Enable invariants in `shield.yaml` or use `shieldedshell verify` directly. See [CLI commands](/reference/commands/).
 
+## Scope and limitations
+
+ShieldedShell is an **application-layer harness and orchestration prototype**, not an OS kernel sandbox:
+
+- **Application-layer boundary vs. kernel sandboxing:** `shieldedshell run` spawns commands via Node `child_process.spawn` with overlay `cwd`, secret environment stripping, loopback `HTTP_PROXY`/`HTTPS_PROXY` variables, CPU timeouts, and `PolicyEngine` checks inside ShieldedShell APIs. It does not enforce OS syscall, mount, or PID-namespace isolation on arbitrary child processes. Pair it with `@anthropic-ai/sandbox-runtime`, containers, or a VM when kernel-level containment is required.
+- **Command scanning:** `PolicyEngine.scanCommand` is a 5-regex guard against obvious destructive commands (`rm -rf /`, `format`, `del /f /s /q`, `shutdown`, `reboot`), not a full shell parser.
+- **Copy-based overlay:** `.shieldedshell/overlay/` and `--ephemeral` perform recursive file copies (skipping `.git` and `node_modules`) rather than kernel `overlayfs` or `git worktree`, which fits small and medium workspaces best.
+- **Integrity digest receipts:** `VerificationReceipt.signature` is an unkeyed SHA-256 integrity digest over the receipt payload and workspace Merkle root, not a public-key signature.
+- **In-process ACOB self-test:** `shieldedshell acob` tests ShieldedShell's own policy, overlay, nonce, and solver primitives in-process; it is not an adversarial kernel breakout suite.
+- **Benchmark-scoped static solvers:** The TypeScript and Rust interval/Datalog solvers are wired to the benchmark schemas under `benchmark/` and `shieldedshell verify` JSON inputs, not general whole-repository static analysis.
+
 ## Related
 
 - [Configuration](/reference/configuration/) — full `shield.yaml` reference

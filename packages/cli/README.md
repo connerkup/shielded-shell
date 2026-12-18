@@ -1,10 +1,10 @@
 # @shieldedshell/cli
 
-Global CLI for [ShieldedShell](https://github.com/connerkup/shielded-shell): sandboxed agent execution and dual-agent loops.
+Global CLI for [ShieldedShell](https://github.com/connerkup/shielded-shell): application-layer agent execution harness and dual-agent loops (progenitor project to [SkyLang](https://github.com/connerkup/skylang)).
 
 ```bash
 npm install -g @shieldedshell/cli@beta
 shieldedshell doctor
 ```
 
-Full documentation: [github.com/connerkup/shielded-shell](https://github.com/connerkup/shielded-shell)
+See the root README for scope and known limitations: [github.com/connerkup/shielded-shell](https://github.com/connerkup/shielded-shell)

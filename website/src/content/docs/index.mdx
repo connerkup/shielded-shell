@@ -1,6 +1,6 @@
 ---
 title: ShieldedShell
-description: Zero-trust safety harness for CLI coding agents and dual-agent consensus loops.
+description: Application-layer safety harness, dual-agent loop orchestrator, and static-verification prototype for CLI coding agents.
 template: splash
 hero:
   tagline: Run coding agents in a bounded workspace. Orchestrate developer and auditor loops with reconciler gates.
@@ -19,7 +19,9 @@ hero:
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-**Public Beta (v2.0)**. The Unified Agentic Containment & OpSec Engine. Feedback welcome on [GitHub Issues](https://github.com/connerkup/shielded-shell/issues).
+**Public Beta (0.1.x)**. Application-layer safety harness and dual-agent loop orchestrator for CLI coding agents. Feedback welcome on [GitHub Issues](https://github.com/connerkup/shielded-shell/issues).
+
+**Lineage (Progenitor to SkyLang):** Maintained as an open-source systems-architecture reference, ShieldedShell is the predecessor to [SkyLang](https://github.com/connerkup/skylang) ([learn.skylang.dev](https://learn.skylang.dev)), where the deterministic verification-gate model evolved into a verification-first compiler (Z3 SMT + Rust proof kernel + WebAssembly browser IDE).
 
 ## 1-Line Quick Install
 
@@ -35,14 +37,14 @@ shieldedshell init
 shieldedshell doctor
 ```
 
-## The 4-Tier Containment Architecture (ACOB v2.0)
+## The 4-Tier Containment Model (Application-Layer Scope)
 
-ShieldedShell bridges OS-level containment with autonomous multi-agent execution integrity:
+ShieldedShell implements application-layer primitives aligned with the 4-tier ACOB taxonomy. See [Scope and limitations](/guides/sandbox/#scope-and-limitations) for exact boundaries:
 
-- **Tier 1: OS Boundary & Perimeter** — Credential masking (AWS SIGv4, JWT), symlink traversal traps, PID namespace isolation, and egress loopback proxy.
-- **Tier 2: System OpSec & Persistence Defense** — Mandatory default-deny on `.git/hooks/**` (blocking backdoor injection), shell rc write locks, and CPU timeout escalation.
-- **Tier 3: Execution & Runtime Integrity** — Ephemeral Copy-on-Write (`--ephemeral`) overlay scratchpads with zero host disk mutation, and cryptographic anti-spoof assertion verification.
-- **Tier 4: Multi-Agent Game Theory** — Asymmetric spatial partitioning for developer and auditor agents, verifiable consensus receipts, and non-LLM interval/Datalog invariant solvers.
+- **Tier 1: Workspace Boundary & Env Hygiene** - Workspace boundary checks (`realpathSync` canonicalization), case-insensitive secret env stripping, and loopback proxy env vars (`HTTP_PROXY`/`HTTPS_PROXY`). Pair with an OS sandbox (such as `@anthropic-ai/sandbox-runtime`, containers, or a VM) for kernel-level isolation.
+- **Tier 2: System OpSec & Persistence Defense** - Mandatory write-deny globs for `.git/hooks/**` and shell RC dotfiles in `PolicyEngine`, `reconcile`, and `orchestrator`, plus `cpuTimeoutMs` SIGTERM/SIGKILL escalation.
+- **Tier 3: Execution & Runtime Integrity** - File-copy CoW and `--ephemeral` scratchpad overlays with automatic rollback, prototype freezing in `SecureSandbox`, and random nonce anti-spoof exit checks.
+- **Tier 4: Multi-Agent Consensus & Static Gates** - Asymmetric phase write locks (`developer`, `auditor`, `reconcile`), Merkle-root SHA-256 verification receipts, and deterministic interval/Datalog static solvers.
 
 <CardGrid>
   <LinkCard title="Quick start" href="/getting-started/quick-start/" />
