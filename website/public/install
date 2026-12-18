@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ShieldedShell Installer: curl -fsSL https://shieldedshell.com/install.sh | sh
 # ==============================================================================
-# Zero-Trust Local Safety Harness for CLI Coding Agents & Dual-Agent Consensus Loops
+# Application-Layer Safety Harness & Dual-Agent Loop Orchestrator for CLI Coding Agents
 
 set -e
 
@@ -22,8 +22,8 @@ cat << "EOF"
   ____) | | | | |  __/ | (_| |  __/ (_| |____) | | | |  __/ | |
  |_____/|_| |_|_|\___|_|\__,_|\___|\__,_|_____/|_| |_|\___|_|_|
 EOF
-echo -e "   ${BOLD}Zero-Trust Local Safety Harness & Dual-Agent Consensus Loop${RESET}"
-echo -e "   ${DIM}Unified Agentic Containment & OpSec Standard (ACOB v2.0)${RESET}\n"
+echo -e "   ${BOLD}Application-Layer Safety Harness & Dual-Agent Loop Orchestrator${RESET}"
+echo -e "   ${DIM}Progenitor to SkyLang · ACOB v2.0 Self-Test${RESET}\n"
 
 # 1. Check Node.js runtime
 if ! command -v node >/dev/null 2>&1; then
@@ -66,7 +66,7 @@ if command -v shieldedshell >/dev/null 2>&1; then
     shieldedshell doctor || true
     echo -e "\n${CYAN}${BOLD}Quick Start:${RESET}"
     echo -e "  ${BOLD}cd your-project${RESET}"
-    echo -e "  ${BOLD}shieldedshell init${RESET}           # Initialize zero-trust policy"
+    echo -e "  ${BOLD}shieldedshell init${RESET}           # Initialize shield.yaml policy"
     echo -e "  ${BOLD}shieldedshell run --ephemeral claude${RESET} # Run agent in ephemeral CoW overlay"
     echo -e "  ${BOLD}shieldedshell loop --dev claude --audit cline --goal \"Refactor auth\"${RESET}"
     echo -e "  ${BOLD}shieldedshell acob${RESET}           # View 4-Tier ACOB Containment scorecard\n"

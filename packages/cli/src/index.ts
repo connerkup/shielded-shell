@@ -24,7 +24,7 @@ const program = new Command();
 
 program
   .name("shieldedshell")
-  .description("Zero-trust local safety harness for CLI coding agents")
+  .description("Application-layer safety harness and dual-agent loop orchestrator for CLI coding agents")
   .version("0.1.0")
   .enablePositionalOptions()
   .option("-d, --dir <path>", "Workspace directory")

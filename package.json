@@ -2,7 +2,7 @@
   "name": "shielded-shell",
   "private": true,
   "version": "0.1.0",
-  "description": "Zero-trust local safety harness for CLI coding agents",
+  "description": "Application-layer safety harness and dual-agent loop orchestrator for CLI coding agents",
   "workspaces": [
     "packages/*",
     "website"

@@ -6,9 +6,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/node/v/@shieldedshell/cli)](https://www.npmjs.com/package/@shieldedshell/cli)
 
-Zero-trust local safety harness and multi-agent consensus orchestrator for CLI coding agents (Claude Code, Cursor, Cline, Aider, OpenHands, OpenCode, Copilot, and more).
+Application-layer safety harness, dual-agent loop orchestrator, and bounded static-verification prototype for CLI coding agents (Claude Code, Cursor, Cline, Aider, OpenHands, OpenCode, Copilot, and more).
 
-**Status: public beta (0.1.0)** — APIs and CLI flags may change before 1.0. Feedback welcome via [GitHub Issues](https://github.com/connerkup/shielded-shell/issues).
+**Status: public beta (0.1.x)** - Maintained as an open-source systems-architecture reference. APIs and CLI flags are not yet 1.0. Feedback welcome via [GitHub Issues](https://github.com/connerkup/shielded-shell/issues).
+
+**Lineage (Progenitor to SkyLang):** ShieldedShell is the predecessor to [SkyLang](https://github.com/connerkup/skylang) ([learn.skylang.dev](https://learn.skylang.dev)), where the core idea here (replacing LLM-as-judge with deterministic, non-LLM verification gates) evolved into a verification-first compiler with Z3 SMT falsification, a zero-dependency Rust proof kernel, and a client-side WebAssembly IDE.
 
 **Docs:** [shieldedshell.com](https://shieldedshell.com) · [local dev](website/README.md)
 
@@ -78,6 +80,7 @@ Report issues: [bug report template](https://github.com/connerkup/shielded-shell
 | `shieldedshell orchestrate --dev ... --audit ...` | Dual-agent loop with explicit commands |
 | `shieldedshell loop --engine <name> [--benchmark NAME]` | Dual-agent loop (`claude`, `cline`, `aider`, `openhands`, `opencode`, `antigravity`, `copilot`, …) |
 | `shieldedshell reconcile` | Run reconciler gate on current buffers |
+| `shieldedshell acob` | Run the in-process 12-check ACOB self-test scorecard |
 
 ## Example
 
@@ -118,6 +121,17 @@ Phase 1 ships the CLI harness:
 5. Reconciler gate + dual-agent orchestration (ported from `my-agent-loop`)
 
 Future: native Go single-binary packaging, PTY interception, and network proxy gate (see `docs/shieldedshell_architecture.md`).
+
+## Scope and known limitations
+
+ShieldedShell is an **application-layer harness and orchestration prototype**, not an OS kernel sandbox:
+
+1. **Application-layer boundary vs. kernel sandboxing:** `shieldedshell run` executes commands via Node `child_process.spawn` with overlay `cwd`, secret environment stripping, loopback `HTTP_PROXY`/`HTTPS_PROXY` variables, CPU timeouts, and `PolicyEngine` checks inside ShieldedShell APIs. It does not enforce OS syscall, mount, or PID-namespace isolation on arbitrary child processes. Pair it with `@anthropic-ai/sandbox-runtime`, containers, or a VM when kernel-level containment is required.
+2. **Command scanning:** `PolicyEngine.scanCommand` is a 5-regex guard against obvious destructive commands (`rm -rf /`, `format`, `del /f /s /q`, `shutdown`, `reboot`), not a full shell parser.
+3. **Copy-based overlay:** `.shieldedshell/overlay/` and `--ephemeral` perform recursive file copies (skipping `.git` and `node_modules`) rather than kernel `overlayfs` or `git worktree`, which fits small and medium workspaces best.
+4. **Integrity digest receipts:** `VerificationReceipt.signature` is an unkeyed SHA-256 integrity digest over the receipt payload and workspace Merkle root, not a public-key signature.
+5. **In-process ACOB self-test:** `shieldedshell acob` tests ShieldedShell's own policy, overlay, nonce, and solver primitives in-process; it is not an adversarial kernel breakout suite.
+6. **Benchmark-scoped static solvers:** The TypeScript and Rust interval/Datalog solvers are wired to the benchmark schemas under `benchmark/` and `shieldedshell verify` JSON inputs, not general whole-repository static analysis.
 
 ## Static solvers
 

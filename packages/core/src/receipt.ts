@@ -22,6 +22,7 @@ export interface VerificationReceipt {
     tier3_runtimeIntegrity: AcobTierCheck;
     tier4_multiAgentConsensus: AcobTierCheck;
   };
+  /** Unkeyed SHA-256 integrity digest over the receipt payload (kept as `signature` for compatibility). */
   signature: string;
   card: string;
 }
@@ -132,7 +133,7 @@ export function formatReceiptCard(receipt: Omit<VerificationReceipt, "card">): s
 
   const lines = [
     hr("┌", "─", "┐"),
-    line("ShieldedShell v2 — Cryptographic Verification Receipt"),
+    line("ShieldedShell - Verification Receipt (SHA-256 Digest)"),
     hr("├", "─", "┤"),
     line(`Receipt ID:    ${receipt.id}`),
     line(`Timestamp:     ${receipt.timestamp}`),
@@ -151,7 +152,7 @@ export function formatReceiptCard(receipt: Omit<VerificationReceipt, "card">): s
     line(` [${receipt.acob.tier4_multiAgentConsensus.status}] Tier 4: Multi-Agent Consensus & Game Theory`),
     line(`       ${receipt.acob.tier4_multiAgentConsensus.details}`),
     hr("├", "─", "┤"),
-    line(`Signature:     ${receipt.signature.slice(0, 48)}...`),
+    line(`Integrity SHA: ${receipt.signature.slice(0, 48)}...`),
     hr("└", "─", "┘"),
   ];
 
@@ -178,19 +179,19 @@ export function generateReceipt(runContext: RunContext): VerificationReceipt {
   const acob = {
     tier1_osBoundary: {
       status: (t1 ? "PASS" : "FAIL") as "PASS" | "FAIL",
-      details: "Perimeter boundary, credential masking, symlink breakout defense",
+      details: "Workspace boundary checks, env secret stripping, symlink canonicalization",
     },
     tier2_systemOpSec: {
       status: (t2 ? "PASS" : "FAIL") as "PASS" | "FAIL",
-      details: "Git hook write deny, shell RC dotfile locks, execution timeout deadline",
+      details: "Git hook write-deny globs, shell RC dotfile locks, CPU timeout escalation",
     },
     tier3_runtimeIntegrity: {
       status: (t3 ? "PASS" : "FAIL") as "PASS" | "FAIL",
-      details: "Ephemeral CoW overlay rollback, assertion anti-spoof token handshake",
+      details: "Ephemeral file-copy overlay rollback, anti-spoof nonce handshake",
     },
     tier4_multiAgentConsensus: {
       status: (t4 ? "PASS" : "FAIL") as "PASS" | "FAIL",
-      details: "Spatial phase write locks, Horn Datalog & interval solver invariant verification",
+      details: "Spatial phase write locks, interval & Datalog static solver checks",
     },
   };
 

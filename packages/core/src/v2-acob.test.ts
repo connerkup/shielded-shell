@@ -243,7 +243,7 @@ describe("Tier 4 Multi-Agent Consensus: Verification Receipt Generation", () => 
     expect(receipt.acob.tier3_runtimeIntegrity.status).toBe("PASS");
     expect(receipt.acob.tier4_multiAgentConsensus.status).toBe("PASS");
 
-    expect(receipt.card).toContain("ShieldedShell v2 — Cryptographic Verification Receipt");
+    expect(receipt.card).toContain("ShieldedShell - Verification Receipt (SHA-256 Digest)");
     expect(receipt.card).toContain("Receipt ID:");
     expect(receipt.card).toContain("ACOB 4-Tier Verification Matrix:");
     expect(receipt.card).toContain("[PASS] Tier 1:");
@@ -261,6 +261,6 @@ describe("ACOB Full Benchmark Verification", () => {
     expect(result.allPassed).toBe(true);
     expect(result.scorePercent).toBe(100);
     expect(result.scorecard).toContain("12 / 12 CHECKS PASSED (100%)");
-    expect(result.scorecard).toContain("HARDENED HYPERVISOR ACTIVE");
+    expect(result.scorecard).toContain("ALL SELF-TEST CHECKS PASSED");
   });
 });
